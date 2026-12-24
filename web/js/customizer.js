@@ -6,7 +6,6 @@ import { buildPartSources, renderA4Canvas, renderStarToContext } from "./hexagra
 
 const dropzone = document.getElementById("dropzone");
 const fileInput = document.getElementById("custom-file");
-const modeSelect = document.getElementById("custom-mode");
 const nameInput = document.getElementById("custom-name");
 const scaleInput = document.getElementById("custom-scale");
 const scaleValue = document.getElementById("scale-value");
@@ -33,15 +32,14 @@ function redraw() {
     ctx.textBaseline = "middle";
     ctx.fillText("拖曳圖片至此，或點擊左側上傳動物插圖", W / 2, H / 2 - 14);
     ctx.font = '400 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-    ctx.fillText("（支援 sideview / fan / parts 三種模式）", W / 2, H / 2 + 20);
+    ctx.fillText("（純白／透明底・單一主體側面朝右）", W / 2, H / 2 + 20);
     downloadBtn.disabled = true;
     downloadStarBtn.disabled = true;
     return;
   }
 
-  const mode = modeSelect.value;
   const scale = parseFloat(scaleInput.value);
-  lastParts = buildPartSources(loadedImage, mode, scale);
+  lastParts = buildPartSources(loadedImage, "sideview", scale);
   renderStarToContext(ctx, lastParts, {
     cx: W / 2,
     cy: H / 2 + 12,
@@ -51,7 +49,7 @@ function redraw() {
 
   downloadBtn.disabled = false;
   downloadStarBtn.disabled = false;
-  statusEl.textContent = `已即時套用（${mode} 模式，縮放 ${Math.round(scale * 100)}%）— 可直接下載 A4 學習單 PNG`;
+  statusEl.textContent = `已即時套用（縮放 ${Math.round(scale * 100)}%）— 可直接下載六角星 PNG 或 A4 學習單`;
 }
 
 function handleFile(file) {
@@ -102,10 +100,6 @@ dropzone.addEventListener("drop", (e) => {
   if (file) handleFile(file);
 });
 
-modeSelect.addEventListener("change", () => {
-  scaleInput.disabled = modeSelect.value !== "sideview";
-  redraw();
-});
 scaleInput.addEventListener("input", () => {
   scaleValue.textContent = `${Math.round(parseFloat(scaleInput.value) * 100)}%`;
   redraw();

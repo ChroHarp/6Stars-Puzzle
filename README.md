@@ -81,7 +81,7 @@ pip install -r requirements.txt
 A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.
 ```
 
-> 中文 Prompt 骨架與另外兩種進階模式（`fan` / `parts`）說明請參閱 [`SPEC.md`](SPEC.md)。
+> 中文 Prompt 骨架與常見失敗排查請參閱 [`SPEC.md`](SPEC.md)。
 
 #### 3. 驗證圖片是否符合規範
 
@@ -157,18 +157,15 @@ Agent 就會自動完成生圖、驗證、套版、登記與視覺檢查。
 
 ---
 
-## 📐 圖片模式與規範速查表
+## 📐 圖片規格速查（側面圖模式）
 
-| 模式 (`--mode`) | 適用情境 | 建議比例 / 尺寸 | 空白參考底圖 |
-| :--- | :--- | :--- | :--- |
-| **`sideview`**（推薦） | 通用 AI 生圖、手繪側面像 | 16:9 或 4:3（建議 `1344×756` 以上） | [`guide_sideview.png`](web/assets/guides/guide_sideview.png) |
-| **`fan`** | 手動控制動物跨摺線精準位置 | 2:1（`2400×1200`） | [`guide_fan.png`](web/assets/guides/guide_fan.png) |
-| **`parts`** | 尾｜身｜頭三張獨立圖精修 | 3:1（`3000×1000`）或資料夾含 `tail/body/head.png` | [`guide_parts.png`](web/assets/guides/guide_parts.png) |
+本網站統一採用最容易製作的**側面圖模式**（`sideview`），**畫風完全不限**，只要符合以下三個技術條件就能順利套版（參考底圖：[`guide_sideview.png`](web/assets/guides/guide_sideview.png)）：
 
-**三大技術鐵則（畫風完全不限）**：
 1. **純白背景 `#FFFFFF`**（或透明底），無草地、陰影、邊框或文字，確保自動去白邊不誤判。
 2. **單一主體嚴格面向右邊**：尾巴在左 → 身體在中 → 頭部在右，耳／尾／腳皆不裁切。
-3. **橫向舒展比例**：`sideview` 主體外框寬高比建議 **`1.4–2.2 : 1`**（避免蹲坐／縮球導致頭尾切太少）。
+3. **橫向舒展比例**：畫布建議 `16:9`（寬度 ≥ 1344px，最低 900px），主體外框寬高比建議 **`1.4–2.2 : 1`**（避免蹲坐／縮球導致頭尾切太少）。
+
+詳細技術原理與失敗排查請參閱 [`SPEC.md`](SPEC.md)。
 
 ---
 

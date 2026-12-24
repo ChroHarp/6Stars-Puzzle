@@ -706,6 +706,27 @@ code, pre {
 }
 
 /* AI Spec Section */
+.spec-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.25rem;
+  margin-bottom: 1.8rem;
+}
+
+.spec-checklist {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.spec-checklist strong {
+  color: var(--ink);
+}
+
 .guides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -947,7 +968,8 @@ dialog.puzzle-dialog::backdrop {
 
 @media (max-width: 860px) {
   .hero-grid,
-  .customizer-grid {
+  .customizer-grid,
+  .spec-overview {
     grid-template-columns: 1fr;
   }
 

@@ -167,15 +167,6 @@
             </div>
 
             <div class="field">
-              <label for="custom-mode">圖片模式</label>
-              <select id="custom-mode">
-                <option value="sideview">側面圖 (sideview) — 最推薦，一般 AI 生圖皆可用</option>
-                <option value="fan">扇形展開圖 (fan) — 連續三格精準對位</option>
-                <option value="parts">三格分片圖 (parts) — 尾｜身｜頭 3:1 橫排</option>
-              </select>
-            </div>
-
-            <div class="field">
               <label for="custom-scale">動物大小微調：<span id="scale-value">100%</span></label>
               <input type="range" id="custom-scale" min="0.75" max="1.25" step="0.02" value="1.0">
             </div>
@@ -211,24 +202,21 @@
           </div>
         </div>
 
-        <div class="guides-grid">
+        <div class="spec-overview">
           <article class="guide-card">
             <img src="assets/guides/guide_sideview.png" alt="側面圖規範參考底圖" width="800" height="450" loading="lazy">
-            <h3>側面圖模式 (sideview)</h3>
-            <p>最簡單通用！16:9 橫圖，動物完整側面朝右站立，適合直接用 Gemini / ChatGPT / API 生成。</p>
-            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_sideview.png" download>下載參考底圖</a>
+            <h3>側面圖構圖參考底圖</h3>
+            <p>把動物放在這三個分區（左尾 → 中身 → 右頭），一般 AI 生圖或去背側面照片都能直接套版。</p>
+            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_sideview.png" download>下載側面圖參考底圖</a>
           </article>
           <article class="guide-card">
-            <img src="assets/guides/guide_fan.png" alt="扇形展開圖規範參考底圖" width="800" height="400" loading="lazy">
-            <h3>扇形展開模式 (fan)</h3>
-            <p>2400×1200 連續三格正四面體展開圖，可精準控制動物尾巴、身體與頭跨過摺痕的位置。</p>
-            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_fan.png" download>下載參考底圖</a>
-          </article>
-          <article class="guide-card">
-            <img src="assets/guides/guide_parts.png" alt="分片圖規範參考底圖" width="900" height="300" loading="lazy">
-            <h3>三格分片模式 (parts)</h3>
-            <p>3000×1000 三格並排（尾巴｜身體｜頭部），綠色區段為摺痕接縫，適合繪圖軟體手動精修。</p>
-            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_parts.png" download>下載參考底圖</a>
+            <h3>套版成功 4 項檢查清單</h3>
+            <ul class="spec-checklist">
+              <li><strong>純白或透明背景</strong>：<code>#FFFFFF</code> 純白底（或去背透明 PNG），無地板、草地、陰影、文字與邊框。</li>
+              <li><strong>單一主體純側面朝右</strong>：尾巴在左側、身體在中間、頭部朝右邊，避免正面、斜視或第二個物件。</li>
+              <li><strong>橫向舒展比例</strong>：主體外框寬高比建議 <strong>1.4–2.2 : 1</strong>，避免蹲坐或縮成圓球導致頭尾偏小。</li>
+              <li><strong>解析度與留白</strong>：橫向 16:9 畫布，寬度建議 <strong>≥ 1344px</strong>（最低 900px），耳／尾／腳四周留白不裁切。</li>
+            </ul>
           </article>
         </div>
 
