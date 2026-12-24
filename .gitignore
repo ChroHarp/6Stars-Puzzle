@@ -1,6 +1,9 @@
 # Original science fair source documents (excluded per user request)
 DATA/
 
+# Netlify local state
+.netlify/
+
 # Python caches & env
 __pycache__/
 *.py[cod]
