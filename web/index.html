@@ -241,14 +241,6 @@
 
         <div class="code-card">
           <div class="code-card-head">
-            <span>風格自由・英文 Prompt 骨架（只鎖定生成器必備條件）</span>
-            <button type="button" class="btn-copy" data-copy-target="prompt-en">複製提示詞</button>
-          </div>
-          <pre id="prompt-en"><code>A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.</code></pre>
-        </div>
-
-        <div class="code-card">
-          <div class="code-card-head">
             <span>風格自由・中文 Prompt 骨架（自行填入畫風與動物）</span>
             <button type="button" class="btn-copy" data-copy-target="prompt-zh">複製提示詞</button>
           </div>
@@ -264,18 +256,10 @@
 
         <div class="code-card">
           <div class="code-card-head">
-            <span>Python 本地驗證、微調套版與 Gemini API 指令</span>
-            <button type="button" class="btn-copy" data-copy-target="cli-snippet">複製指令</button>
+            <span>風格自由・英文 Prompt 骨架（只鎖定生成器必備條件）</span>
+            <button type="button" class="btn-copy" data-copy-target="prompt-en">複製提示詞</button>
           </div>
-          <pre id="cli-snippet"><code># 方法 A：驗證（含主體寬高比檢查）並套用自備圖片
-python tools/validate_input.py inputs/animals/my-animal.png --mode sideview
-python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "萌寵" --register
-
-# 若頭或尾區塊偏小，可用 --scale 與 --y-ratio 微調
-python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "萌寵" --scale 1.08 --y-ratio 0.42 --register
-
-# 方法 B：Gemini API 生圖（--style 可自由指定畫風或省略）
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "emperor penguin" --style "watercolor" --category "野生動物" --register</code></pre>
+          <pre id="prompt-en"><code>A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.</code></pre>
         </div>
       </div>
     </section>
