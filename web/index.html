@@ -206,8 +206,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>AI 生圖規範與本地 Agent 工作流</h2>
-            <p>只要符合三個核心條件——<strong>純白背景 #FFFFFF</strong>、<strong>完整側面朝右（尾左→身中→頭右）</strong>、<strong>粗黑描邊清晰</strong>——任何生圖工具都能做出漂亮又好影印的教材！</p>
+            <h2>生成器輸入規範與 AI 套版指南</h2>
+            <p><strong>畫風完全不限！</strong>水彩、像素、3D、動漫、線稿或寫實都可以——只要符合讓生成器能正確切割與對齊接縫的三個技術條件：<strong>純白／透明背景（#FFFFFF）</strong>、<strong>單一主體純側面朝右（左尾→中身→右頭）</strong>、<strong>橫向舒展（主體寬高比建議 1.4–2.2:1）</strong>，且無地板、陰影、文字與邊框。</p>
           </div>
         </div>
 
@@ -234,31 +234,41 @@
 
         <div class="code-card">
           <div class="code-card-head">
-            <span>通用英文 Prompt（推薦 Gemini / ChatGPT / Midjourney）</span>
+            <span>風格自由・英文 Prompt 骨架（只鎖定生成器必備條件）</span>
             <button type="button" class="btn-copy" data-copy-target="prompt-en">複製提示詞</button>
           </div>
-          <pre id="prompt-en"><code>A charming storybook children's illustration of a single [ANIMAL DESCRIPTION], full body side profile strictly facing RIGHT, standing naturally on all feet on a horizontal invisible baseline. Pure solid white background (#FFFFFF) with generous blank margin around the animal. Distinct clearly separated tail on the LEFT third, torso and legs in the CENTER third, cute expressive head and ears/features on the RIGHT third. Clean bold dark brown/charcoal ink outlines with soft flat pastel colors so it looks crisp in both color printing and black-and-white school photocopiers. No ground, no grass, no floor shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 composition.</code></pre>
+          <pre id="prompt-en"><code>A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.</code></pre>
         </div>
 
         <div class="code-card">
           <div class="code-card-head">
-            <span>中文 Prompt（適合直接貼給 AI 對話視窗）</span>
+            <span>風格自由・中文 Prompt 骨架（自行填入畫風與動物）</span>
             <button type="button" class="btn-copy" data-copy-target="prompt-zh">複製提示詞</button>
           </div>
-          <pre id="prompt-zh"><code>請幫我畫一張適合國小教室教材的可愛繪本風插圖：一隻【動物名稱，例如：台灣石虎】，完整全身側面像、嚴格面向「右邊」站立。背景必須是完全純白 (#FFFFFF)，四周保留寬鬆白邊。構圖上請讓尾巴在畫面左側三分之一、身體與四肢在中間三分之一、可愛的頭與耳朵在右側三分之一。使用清楚粗黑的深色描邊搭配柔和扁平粉彩配色，讓彩色列印和黑白影印都很清楚。不要畫地板、草地、陰影、道具、文字、浮水印或邊框。橫向 16:9 比例。</code></pre>
+          <pre id="prompt-zh"><code>請生成一張單一【動物名稱】的圖片，畫風使用【你想要的畫風，例如：水彩／像素風／3D 公仔／日系動漫／黑白線稿／寫實攝影】。
+必須符合以下套版技術條件：
+1. 完整全身純側面像、嚴格面向「右邊」。
+2. 姿勢橫向舒展、身體略長（主體寬高比約 1.5:1～2:1），避免蹲坐或縮成圓球狀。
+3. 尾巴延伸至左側三分之一、身體在中間三分之一、頭部延伸至右側三分之一，耳／尾／腳皆不裁切。
+4. 完全純白背景（#FFFFFF）或透明背景，四周保留寬鬆白邊。
+5. 禁止出現地面、草地、地板陰影、道具、文字、浮水印、邊框或其他動物。
+橫向 16:9 畫布。</code></pre>
         </div>
 
         <div class="code-card">
           <div class="code-card-head">
-            <span>Python 本地套版 / Gemini API 一條龍指令</span>
+            <span>Python 本地驗證、微調套版與 Gemini API 指令</span>
             <button type="button" class="btn-copy" data-copy-target="cli-snippet">複製指令</button>
           </div>
-          <pre id="cli-snippet"><code># 方法 A：驗證並套用自備圖片
+          <pre id="cli-snippet"><code># 方法 A：驗證（含主體寬高比檢查）並套用自備圖片
 python tools/validate_input.py inputs/animals/my-animal.png --mode sideview
 python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "萌寵" --register
 
-# 方法 B：使用 Gemini API 一鍵生圖＋驗證＋產出 A4 PDF
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register</code></pre>
+# 若頭或尾區塊偏小，可用 --scale 與 --y-ratio 微調
+python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "萌寵" --scale 1.08 --y-ratio 0.42 --register
+
+# 方法 B：Gemini API 生圖（--style 可自由指定畫風或省略）
+python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "emperor penguin" --style "watercolor" --category "野生動物" --register</code></pre>
         </div>
       </div>
     </section>

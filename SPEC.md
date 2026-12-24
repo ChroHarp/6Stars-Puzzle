@@ -1,120 +1,125 @@
-# 六角星立體動物拼圖 — AI 生圖規範與套版指南 (`SPEC.md`)
+# 六角星立體動物拼圖 — 輸入圖片技術規範 (`SPEC.md`)
 
-> 理論基礎：中華民國第 65 屆中小學科學展覽會國小數學組第一名作品《尋找迷失的立體羊－解構六角星拼圖之研究》（經典 `C1(1)` 唯一解模組，包含 3 個頭部、5 個身體、3 個尾巴與 1 個空白格）。
-
-這份規範讓任何老師都能使用 **Gemini API**、**ChatGPT / Gemini 網頁版**、**Midjourney** 或 **本地 AI Agent（Antigravity、Claude Code、Cursor 等）**，產出可以直接套入六角星拼圖模板、摺起來 **頭、身、尾無縫接在一起** 的動物插圖！
-
----
-
-## 一、為什麼圖片需要規範？（3 分鐘數學原理）
-
-經典 `C1(1)` 六角星拼圖由 12 個正三角形組成，謎底只有 3 個三角形能摺成一隻完整的立體動物：
-
-| 格子編號 | 位置 | 對應部位 | 摺法說明 |
-| :--- | :--- | :--- | :--- |
-| **`內①`** | 上左內圈 | **身體 (Body)** | 基準面（不動），頂點朝六角星中心 `O` |
-| **`外5`** | 右側外角 | **頭部 (Head)** | 透過 **P1 平行四邊形展開圖** 摺至 `內②`，左側接身體 |
-| **`外4`** | 右下外角 | **尾巴 (Tail)** | 透過 **P1 平行四邊形展開圖** 摺至 `內③`，右側接身體 |
-| `外1` | 上左外角 | **空白格** | 保持全白，作為視覺干擾與留白 |
-| 其餘 8 格 | 內外圈 | **干擾圖** | 自動旋轉擺放 2 個假頭、4 個假身體、2 個假尾巴 |
-
-因為摺成正四面體後，三片三角形會沿著共用的摺線（`內①↔外5` 與 `內①↔外4`）**連續接起來形成一整隻動物**，所以我們的程式會把動物展開圖精準切進這三片三角形中，**保證摺痕處 100% 像素對齊、不會出現白縫**！
+> **核心原則：畫風完全不限！**  
+> 水彩、像素、3D 公仔、日系動漫、剪紙、鉛筆素描、扁平插畫、寫實照片通通都可以！  
+> 本規範**只定義能讓生成器（`tools/geometry.py` / `web/js/hexagram-engine.js`）正確裁切與對齊摺線接縫的「幾何、背景與構圖技術條件」**，不限制你的美術風格。
 
 ---
 
-## 二、三種支援的輸入圖片模式
+## 一、生成器如何處理你的圖片？（決定成功與否的 3 個關鍵）
 
-| 模式 (`--mode`) | 推薦對象 | 建議尺寸與比例 | 輔助參考底圖 |
-| :--- | :--- | :--- | :--- |
-| **`sideview`**（最推薦） | 老師日常使用 Gemini / ChatGPT / API 生圖 | `1600×900`（16:9 或 4:3 橫圖，寬度 ≥ 900px） | [`guide_sideview.png`](web/assets/guides/guide_sideview.png) |
-| **`fan`**（進階連續展開） | 想手動調整動物在摺線上的精準位置 | `2400×1200`（2:1，三格扇形展開圖） | [`guide_fan.png`](web/assets/guides/guide_fan.png) |
-| **`parts`**（分片精修） | 設計師分別繪製尾／身／頭三張圖 | `3000×1000`（3:1 三欄並排）或資料夾含 `tail.png`, `body.png`, `head.png` | [`guide_parts.png`](web/assets/guides/guide_parts.png) |
+以最常用的 `sideview` 模式為例，生成器會執行以下步驟：
 
-### 圖片品質硬性規範（必看！）
+1. **自動去白邊偵測主體外框**（`detect_subject_bbox`）  
+   系統會把所有亮度低於閾值（約 RGB < 240）或帶有飽和度的像素視為「主體」。  
+   ⚠️ 若背景有雜點、地板陰影、草地、邊框或文字，主體外框會被撐大，導致真正動物縮小、切歪。
+2. **將主體置入正四面體「三格連續扇形展開圖」**（`T | B | H`）  
+   預設將主體等比例放進 **寬 `1.54s` × 高 `0.92h`** 的區塊，垂直中心對齊 **`y_ratio = 0.45`**（`s` 為三角形邊長，`h = √3/2 × s`）。
+3. **沿兩條摺線直接切割，貼入經典 `C1(1)` 十二格六角星**  
+   - **`內①`（身體 `b`）**：中心三角形，在 `y = 0.45h` 處寬度約 `0.45s`
+   - **`外5`（頭部 `h`）**：右翼三角形，承接主體右側超出 `內①` 的部位
+   - **`外4`（尾巴 `t`）**：左翼三角形，承接主體左側超出 `內①` 的部位
 
-1. **背景必須純白或透明**：`#FFFFFF` 純白底，四角無邊框、無漸層、無陰影、無草地或地板。
-2. **方向固定朝「右」**：動物完整側面站立，**尾巴在左側 → 身體在中間 → 頭部與臉朝右邊**。
-3. **構圖完整且留白**：耳朵、尾巴尖、腳底都不可被圖片邊緣裁切，四周保留乾淨白邊。
-4. **輪廓清晰粗黑、適合影印**：建議繪本風扁平柔和上色搭配深色描邊，這樣無論彩色列印或學校黑白影印機都非常清楚。
-5. **禁止雜訊元素**：不可有文字、浮水印、對話框、背景道具、地面陰影或第二隻動物。
+因此，**主體本身的寬高比（`寬 ÷ 高`）直接決定了頭與尾會被切進多少內容**：
+- **最佳主體寬高比：`1.4 : 1` ～ `2.2 : 1`**（橫向舒展、頭往前伸、尾巴往後展開）→ `內①`、`外5`、`外4` 三格比例最均衡！
+- **偏方／偏高（`< 1.25 : 1`）**（例如蹲坐、縮成圓球、高冠禽鳥）→ 寬度受高度上限限制，頭尾區塊會偏小，可用 `--scale` 與 `--y-ratio` 微調補救。
+- **極細長（`> 3.8 : 1`）**（例如筆直細蛇）→ 上下留白較多，主體看起來會偏細。
 
 ---
 
-## 三、可直接複製的 AI 生圖提示詞 (Prompts)
+## 二、三種輸入模式技術規格表
 
-### 1. 通用英文提示詞（效果最穩定，推薦 Gemini / ChatGPT / API）
+| 模式 (`--mode`) | 適用情境 | 畫布尺寸／比例 | 背景與主體硬性條件 | 參考底圖 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`sideview`**（預設推薦） | 任意 AI 生圖、手繪、去背圖 | 寬度 **≥ 900px**（建議 ≥ 1344px），橫圖比例約 `1.1–2.4:1`（如 `16:9` 或 `4:3`） | ① 純白 `#FFFFFF` 或透明背景<br>② **單一主體**完整入鏡，無文字／陰影／地板／邊框<br>③ **嚴格側面朝右**（左尾→中身→右頭）<br>④ 主體外框寬高比建議 **`1.4–2.2 : 1`** | [`guide_sideview.png`](web/assets/guides/guide_sideview.png) |
+| **`fan`**（精準展開） | 繪圖軟體直接畫在三格展開圖上 | `2400×1200`（`2:1`） | 頂點 `O = (0.5W, 0.08H)`，邊長 `s = min(W/2.2, H/1.05)`；依 `(O, P0, P1)` 尾、`(O, P1, P2)` 身、`(O, P2, P3)` 頭直接切割 | [`guide_fan.png`](web/assets/guides/guide_fan.png) |
+| **`parts`**（分片獨立） | 分別製作尾／身／頭三張圖 | `3000×1000`（`3:1` 三欄並排）或資料夾含 `tail.png`、`body.png`、`head.png` | 三格內各放一個正三角形圖案；共用接縫位於三角形斜邊 **35%～72% 高度**處 | [`guide_parts.png`](web/assets/guides/guide_parts.png) |
 
-把 `[ANIMAL DESCRIPTION]` 換成你想要的動物英文描述，例如 `cute fluffy red panda`（小熊貓）、`cheerful orange fox`（橘色狐狸）、`friendly baby stegosaurus dinosaur`（劍龍）：
+### `sideview` 必須避開的常見失敗原因
+
+| 失敗現象 | 原因 | 解法 |
+| :--- | :--- | :--- |
+| 頭／尾區塊幾乎空白 | 動物蹲坐／偏高，寬高比 `< 1.25` | 重生橫向舒展姿勢，或加 `--scale 1.08 --y-ratio 0.42` |
+| 動物縮小到看不清楚 | 背景有地板、投影、邊框或角落簽名 | 改純白 `#FFFFFF`／透明底，去除所有雜訊元素 |
+| 摺起來頭尾接錯邊 | 動物朝左，或為正面／45° 斜視 | 確認為**純側面朝右**（尾左 → 身中 → 頭右） |
+| 邊緣出現灰底或髒線 | 漸層底色或低亮度背景（角落平均亮度 `< 215`） | 確認四角為純白或透明，執行 `validate_input.py` 檢查 |
+
+---
+
+## 三、風格自由的 AI 生圖 Prompt 骨架
+
+以下提示詞**不綁定任何畫風**，只鎖定生成器必備的技術條件。請自行填入 `[STYLE]` 與 `[ANIMAL]`！
+
+### 英文 Prompt 骨架（推薦）
 
 ```text
-A charming storybook children's illustration of a single [ANIMAL DESCRIPTION], full body side profile strictly facing RIGHT, standing naturally on all feet on a horizontal invisible baseline. Pure solid white background (#FFFFFF) with generous blank margin around the animal. Distinct clearly separated tail on the LEFT third, torso and legs in the CENTER third, cute expressive head and ears/features on the RIGHT third. Clean bold dark brown/charcoal ink outlines with soft flat pastel colors so it looks crisp in both color printing and black-and-white school photocopiers. No ground, no grass, no floor shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 composition.
+A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime cel-shading / minimalist ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.
 ```
 
-### 2. 中文提示詞（適合 Gemini 網頁版 / ChatGPT 對話）
+### 中文 Prompt 骨架
 
 ```text
-請幫我畫一張適合國小教室教材的可愛繪本風插圖：一隻【動物名稱，例如：台灣石虎】，完整全身側面像、嚴格面向「右邊」站立。背景必須是完全純白 (#FFFFFF)，四周保留寬鬆白邊。構圖上請讓尾巴在畫面左側三分之一、身體與四肢在中間三分之一、可愛的頭與耳朵在右側三分之一。使用清楚粗黑的深色描邊搭配柔和扁平粉彩配色，讓彩色列印和黑白影印都很清楚。不要畫地板、草地、陰影、道具、文字、浮水印或邊框。橫向 16:9 比例。
-```
-
-### 3. 給本地 AI Agent（Antigravity / Claude Code / Cursor）的一句話指令
-
-把本專案開在你的 Agent 工作區，直接對它說：
-
-```text
-請閱讀 SPEC.md 與 AGENTS.md，幫我生成一隻「企鵝」(penguin, 分類：極地動物) 的符合規範動物圖，檢查通過後套用成六角星立體拼圖並登記到分享網頁。
+請生成一張單一【動物名稱】的圖片，畫風使用【你想要的畫風，例如：水彩／像素風／3D 公仔／日系動漫／黑白線稿／寫實攝影】。
+必須嚴格符合以下套版技術條件：
+1. 完整全身純側面像、嚴格面向「右邊」。
+2. 姿勢橫向舒展、身體略長（主體寬度明顯大於高度，寬高比約 1.5:1～2:1），避免蹲坐或縮成圓球狀。
+3. 尾巴延伸至畫面左側三分之一、身體在中間三分之一、頭部延伸至右側三分之一，且耳朵／尾巴／腳皆不可裁切。
+4. 完全純白背景（#FFFFFF）或透明背景，四周保留寬鬆白邊。
+5. 禁止出現地面、草地、地板陰影、道具、文字、浮水印、邊框或其他動物。
+橫向 16:9 畫布。
 ```
 
 ---
 
-## 四、本地驗證與套版指令（Python CLI）
+## 四、自動檢查 (`validate_input.py`) 與套版微調
 
-### 安裝需求
-```bash
-pip install -r requirements.txt
-# 若要使用 Gemini API 自動生圖，再安裝：
-pip install google-genai
-```
-
-### 步驟 1：檢查圖片是否符合規範
+### 1. 檢查圖片是否符合生成器技術規範
 ```bash
 python tools/validate_input.py inputs/animals/your-animal.png --mode sideview
 ```
-看到 `[PASS]` 或 `[PASS*]` 就代表可以套版！
+工具會檢查並印出：
+- 解析度與畫布長寬比
+- 四角背景亮度與純淨度
+- 左／中／右三區是否皆有主體內容
+- **`sideview` 主體外框尺寸與寬高比**（若 `< 1.25` 會提示頭尾區塊可能偏小並給出微調參數建議）
 
-### 步驟 2：一鍵生成 A4 PDF、PNG 學習單、謎底圖並登記到網頁
+### 2. 套版並依需要微調 `--scale` 與 `--y-ratio`
 ```bash
+# 標準套版
 python tools/generate_template.py \
   --input inputs/animals/your-animal.png \
   --mode sideview \
   --id your-animal \
   --name "你的動物" \
   --en-name "Your Animal" \
-  --category "萌寵" \
+  --category "自訂分類" \
+  --register
+
+# 若頭或尾區塊偏小（例如偏方／偏高的動物），可加大倍率並略微上移中心
+python tools/generate_template.py \
+  --input inputs/animals/your-animal.png \
+  --mode sideview \
+  --id your-animal \
+  --name "你的動物" \
+  --en-name "Your Animal" \
+  --category "自訂分類" \
+  --scale 1.08 \
+  --y-ratio 0.42 \
   --register
 ```
 
-輸出會自動寫入 `web/assets/puzzles/<id>/`：
-- `puzzle_a4.pdf`（300 DPI A4 可直接列印學習單）
-- `puzzle_a4.png`（A4 高畫質圖檔）
-- `puzzle_star.png`（六角星預覽圖）
-- `answer_key.png`（教師用謎底提示圖，標示 `內①`、`外5`、`外4`）
-- `preview_source.png`（原始動物縮圖）
-
-### 步驟 3（選用）：用 Gemini API 一條龍自動生圖＋驗證＋套版
+### 3. 使用 Gemini API 生成（支援自訂 `--style`）
 ```powershell
 # Windows PowerShell
 $env:GEMINI_API_KEY="你的_GEMINI_API_KEY"
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register
+python tools/generate_with_api.py \
+  --id penguin \
+  --name "企鵝" \
+  --en-name "Penguin" \
+  --animal-desc "emperor penguin" \
+  --style "minimalist Japanese ink line art" \
+  --category "野生動物" \
+  --register
 ```
 
-```bash
-# macOS / Linux
-export GEMINI_API_KEY="你的_GEMINI_API_KEY"
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register
-```
-
----
-
-## 五、不裝 Python 也能做嗎？
-
-可以！直接打開線上分享頁（或本地執行 `python -m http.server 8080 -d web`），滑到 **「線上自己套版」** 區塊，把你用 Gemini / ChatGPT 生好的圖片拖曳進去，瀏覽器就會即時套用並產生高畫質 A4 可列印學習單 PNG 下載！
+不指定 `--style` 時不會強加特定風格，預設僅要求清晰適合列印的插圖。

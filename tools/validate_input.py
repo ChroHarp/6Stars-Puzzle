@@ -13,6 +13,8 @@ from typing import List, Tuple
 
 from PIL import Image, ImageStat
 
+from geometry import detect_subject_bbox
+
 
 def check_corner_brightness(rgb: Image.Image) -> Tuple[float, float]:
     """Return (mean_brightness, max_stddev) across four small corner patches."""
@@ -112,6 +114,23 @@ def validate_image(path: Path, mode: str) -> Tuple[bool, List[str], List[str]]:
             warnings.append(f"{label}區域內容偏少（僅 {frac*100:.1f}% 非白像素），請確認動物構圖居中且完整。")
         elif frac > 0.92:
             warnings.append(f"{label}區域非白像素高達 {frac*100:.1f}%，可能存在背景填色。")
+
+    # Subject bounding-box aspect ratio check for sideview mode
+    if mode == "sideview":
+        bbox = detect_subject_bbox(bg)
+        bw = max(1, bbox[2] - bbox[0])
+        bh = max(1, bbox[3] - bbox[1])
+        aspect = bw / bh
+        print(f"  [INFO]  主體外框：{bw}×{bh} px（寬高比 {aspect:.2f}:1；建議 1.40–2.20:1）")
+        if aspect < 1.25:
+            warnings.append(
+                f"主體寬高比偏方／偏高（{aspect:.2f}:1 < 1.25），套版時頭（外5）與尾（外4）可能偏小。"
+                "建議改用橫向舒展姿勢，或在 generate_template.py 加上 --scale 1.08 --y-ratio 0.42 微調。"
+            )
+        elif aspect > 3.8:
+            warnings.append(
+                f"主體寬高比極細長（{aspect:.2f}:1 > 3.8），套版後上下比例可能偏細，建議檢視預覽圖。"
+            )
 
     return len(errors) == 0, errors, warnings
 

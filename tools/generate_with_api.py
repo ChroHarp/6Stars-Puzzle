@@ -26,17 +26,18 @@ from validate_input import validate_image
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build_sideview_prompt(animal_desc: str) -> str:
+def build_sideview_prompt(animal_desc: str, style: str = "") -> str:
+    style_clause = f"rendered in {style.strip()}" if style.strip() else "in any clean print-friendly visual style"
     return (
-        f"A charming storybook children's illustration of a single {animal_desc}, "
-        "full body side profile strictly facing RIGHT, standing naturally on all feet "
-        "on a horizontal invisible baseline. "
-        "Pure solid white background (#FFFFFF) with generous blank margin around the animal. "
-        "Distinct clearly separated tail on the LEFT third, torso and legs in the CENTER third, "
-        "cute expressive head and ears/features on the RIGHT third. "
-        "Clean bold dark brown/charcoal ink outlines with soft flat pastel colors so it looks great "
-        "in both color printing and black-and-white school photocopiers. "
-        "No ground, no grass, no shadows, no props, no text, no frame, no borders."
+        f"A single {animal_desc} {style_clause}, "
+        "strict full-body side profile facing RIGHT, standing horizontally with an elongated stance "
+        "(subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). "
+        "Distinct tail extending clearly into the LEFT third, torso in the CENTER third, "
+        "head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. "
+        "Entire subject fully inside the frame with generous blank margin on all sides. "
+        "Isolated on a completely pure solid white background (#FFFFFF). "
+        "No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. "
+        "Landscape 16:9 canvas."
     )
 
 
@@ -46,6 +47,7 @@ def main() -> int:
     parser.add_argument("--name", required=True, help="中文名稱，例如 企鵝")
     parser.add_argument("--en-name", default="", help="英文名稱")
     parser.add_argument("--animal-desc", required=True, help="動物英文外觀描述")
+    parser.add_argument("--style", default="", help="選填：自訂畫風（如 watercolor, pixel art, 3D clay, ink line art）")
     parser.add_argument("--category", default="萌寵", help="分類標籤")
     parser.add_argument("--model", default="gemini-2.5-flash-image", help="Gemini 影像生成模型名稱")
     parser.add_argument("--register", action="store_true", help="生成後自動註冊至網頁清單")
@@ -67,7 +69,7 @@ def main() -> int:
         print("[ERROR] 尚未安裝 google-genai 套件，請先執行：pip install google-genai")
         return 1
 
-    prompt = build_sideview_prompt(args.animal_desc)
+    prompt = build_sideview_prompt(args.animal_desc, args.style)
     print(f"正在呼叫 Gemini API ({args.model}) 生成「{args.name}」...")
 
     client = genai.Client(api_key=api_key)

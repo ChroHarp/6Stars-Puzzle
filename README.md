@@ -71,17 +71,17 @@ python -m http.server 8080 -d web
 pip install -r requirements.txt
 ```
 
-#### 2. 準備一張符合規範的動物圖
+#### 2. 準備一張符合「生成器技術規範」的動物圖
 
-你可以用 Gemini、ChatGPT、Midjourney 或自己手繪，存到 `inputs/animals/<slug>.png`（例如 `inputs/animals/red-panda.png`）。
+**畫風完全不限**（水彩、像素、3D、動漫、線稿或照片皆可），只要符合讓生成器正確裁切與對接的條件（純白／透明底、單一主體側面朝右、橫向舒展寬高比約 `1.4–2.2:1`），存到 `inputs/animals/<slug>.png`。
 
-最推薦直接複製以下**通用英文 Prompt**，只要替換 `[ANIMAL DESCRIPTION]` 即可：
+以下為**只鎖定技術條件、畫風自由替換**的通用英文 Prompt 骨架：
 
 ```text
-A charming storybook children's illustration of a single [ANIMAL DESCRIPTION], full body side profile strictly facing RIGHT, standing naturally on all feet on a horizontal invisible baseline. Pure solid white background (#FFFFFF) with generous blank margin around the animal. Distinct clearly separated tail on the LEFT third, torso and legs in the CENTER third, cute expressive head and ears/features on the RIGHT third. Clean bold dark brown/charcoal ink outlines with soft flat pastel colors so it looks crisp in both color printing and black-and-white school photocopiers. No ground, no grass, no floor shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 composition.
+A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.
 ```
 
-> 中文 Prompt 與另外兩種進階模式（`fan` / `parts`）說明請參閱 [`SPEC.md`](SPEC.md)。
+> 中文 Prompt 骨架與另外兩種進階模式（`fan` / `parts`）說明請參閱 [`SPEC.md`](SPEC.md)。
 
 #### 3. 驗證圖片是否符合規範
 
@@ -89,7 +89,7 @@ A charming storybook children's illustration of a single [ANIMAL DESCRIPTION], f
 python tools/validate_input.py inputs/animals/red-panda.png --mode sideview
 ```
 
-檢查項目包含：解析度（建議 ≥ 1200px）、長寬比、純白背景清潔度、左／中／右三區是否都有內容。看到 `[PASS]` 或 `[PASS*]` 即可進行下一步！
+檢查項目包含：解析度（建議 ≥ 1200px）、長寬比、純白背景清潔度、左／中／右三區內容，以及 **`sideview` 主體寬高比**（若 `< 1.25` 會提示頭尾區塊可能偏小）。
 
 #### 4. 一鍵生成模板並自動登記到分享網頁
 
@@ -102,6 +102,12 @@ python tools/generate_template.py \
   --en-name "Red Panda" \
   --category "野生動物" \
   --register
+```
+
+若個別動物偏方／偏高，導致頭（`外5`）或尾（`外4`）切到偏少，可加上 `--scale` 與 `--y-ratio` 微調（線上套版工具則直接拖動「動物大小微調」滑桿）：
+
+```bash
+python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "野生動物" --scale 1.08 --y-ratio 0.42 --register
 ```
 
 Windows PowerShell 單行版本：
@@ -130,15 +136,15 @@ pip install google-genai
 ```
 
 ```powershell
-# Windows PowerShell
+# Windows PowerShell（--style 可自由填入畫風，或省略）
 $env:GEMINI_API_KEY="你的_GEMINI_API_KEY"
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register
+python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "emperor penguin" --style "watercolor" --category "野生動物" --register
 ```
 
 ```bash
 # macOS / Linux
 export GEMINI_API_KEY="你的_GEMINI_API_KEY"
-python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register
+python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "emperor penguin" --style "watercolor" --category "野生動物" --register
 ```
 
 #### B. 使用本地 AI Agent（Antigravity / Claude Code / Cursor / Gemini CLI）
@@ -159,10 +165,10 @@ Agent 就會自動完成生圖、驗證、套版、登記與視覺檢查。
 | **`fan`** | 手動控制動物跨摺線精準位置 | 2:1（`2400×1200`） | [`guide_fan.png`](web/assets/guides/guide_fan.png) |
 | **`parts`** | 尾｜身｜頭三張獨立圖精修 | 3:1（`3000×1000`）或資料夾含 `tail/body/head.png` | [`guide_parts.png`](web/assets/guides/guide_parts.png) |
 
-**三大鐵則**：
-1. **純白背景 `#FFFFFF`**（或透明底），無草地、陰影、邊框或文字。
-2. **嚴格面向右邊**：尾巴在左 → 身體在中 → 頭部在右，耳朵與腳底不裁切。
-3. **輪廓清晰**：粗深色描邊＋柔和扁平配色，彩色列印與學校黑白影印都清楚。
+**三大技術鐵則（畫風完全不限）**：
+1. **純白背景 `#FFFFFF`**（或透明底），無草地、陰影、邊框或文字，確保自動去白邊不誤判。
+2. **單一主體嚴格面向右邊**：尾巴在左 → 身體在中 → 頭部在右，耳／尾／腳皆不裁切。
+3. **橫向舒展比例**：`sideview` 主體外框寬高比建議 **`1.4–2.2 : 1`**（避免蹲坐／縮球導致頭尾切太少）。
 
 ---
 
