@@ -929,6 +929,104 @@ dialog.puzzle-dialog::backdrop {
   background: var(--bg);
 }
 
+/* PDF Layout Picker Dialog */
+dialog.pdf-dialog {
+  width: min(640px, calc(100% - 2rem));
+}
+
+.pdf-dialog-sub {
+  margin: 0 0 1rem;
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+}
+
+.pdf-dialog-sub strong {
+  color: var(--ink);
+}
+
+.layout-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.layout-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 0.95rem 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.layout-option input[type="radio"] {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.layout-option:hover {
+  border-color: rgba(194, 92, 54, 0.55);
+}
+
+.layout-option:has(input:checked),
+.layout-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 4px 14px rgba(194, 92, 54, 0.14);
+}
+
+.layout-thumb svg {
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(43, 38, 34, 0.08));
+}
+
+.layout-option strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.layout-option span {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.pdf-pref-note {
+  margin: 1rem 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .layout-options {
+    grid-template-columns: 1fr;
+  }
+
+  .layout-option {
+    flex-direction: row;
+    text-align: left;
+    gap: 0.85rem;
+    padding: 0.75rem 2.2rem 0.75rem 0.85rem;
+  }
+
+  .layout-thumb svg {
+    width: 56px;
+    height: 78px;
+  }
+}
+
 /* Footer */
 .site-footer {
   padding: 2.2rem 0 3rem;

@@ -14,6 +14,7 @@ const previewCanvas = document.getElementById("custom-canvas");
 const statusEl = document.getElementById("custom-status");
 const downloadBtn = document.getElementById("custom-download-a4");
 const downloadStarBtn = document.getElementById("custom-download-star");
+const downloadPdfBtn = document.getElementById("custom-download-pdf");
 
 let loadedImage = null;
 let lastParts = null;
@@ -35,6 +36,7 @@ function redraw() {
     ctx.fillText("（純白／透明底・單一主體側面朝右）", W / 2, H / 2 + 20);
     downloadBtn.disabled = true;
     downloadStarBtn.disabled = true;
+    downloadPdfBtn.disabled = true;
     return;
   }
 
@@ -49,7 +51,8 @@ function redraw() {
 
   downloadBtn.disabled = false;
   downloadStarBtn.disabled = false;
-  statusEl.textContent = `已即時套用（縮放 ${Math.round(scale * 100)}%）— 可直接下載六角星 PNG 或 A4 學習單`;
+  downloadPdfBtn.disabled = false;
+  statusEl.textContent = `已即時套用（縮放 ${Math.round(scale * 100)}%）— 可直接下載 A4 PDF、六角星 PNG 或 A4 學習單`;
 }
 
 function handleFile(file) {
@@ -114,6 +117,30 @@ downloadBtn.addEventListener("click", () => {
   a.href = a4.toDataURL("image/png");
   a.download = `six-star-${titleZh}-a4.png`;
   a.click();
+});
+
+downloadPdfBtn.addEventListener("click", () => {
+  if (!lastParts || typeof window.openPdfLayoutDialog !== "function") return;
+  const starCanvas = document.createElement("canvas");
+  starCanvas.width = 1600;
+  starCanvas.height = 1450;
+  const ctx = starCanvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, starCanvas.width, starCanvas.height);
+  renderStarToContext(ctx, lastParts, {
+    cx: 800,
+    cy: 745,
+    side: 410,
+    showAnswerKey: false,
+  });
+  const titleZh = nameInput.value.trim() || "自訂動物";
+  window.openPdfLayoutDialog({
+    id: titleZh,
+    nameZh: titleZh,
+    enName: "",
+    starCanvas,
+    a4PdfUrl: "",
+  });
 });
 
 downloadStarBtn.addEventListener("click", () => {

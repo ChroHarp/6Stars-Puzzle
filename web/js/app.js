@@ -2,6 +2,10 @@
  * Main interactive logic for the Six-Star Animal Origami Puzzle Sharing Site.
  */
 
+import { downloadMultiUpPdf } from "./pdf-export.js?v=20261224-2";
+
+const PDF_PREF_KEY = "sixStarPdfLayout";
+
 const FALLBACK_PUZZLES = [
   {
     id: "original-sheep",
@@ -44,6 +48,82 @@ const dialogPrint = document.getElementById("dialog-print");
 const dialogClose = document.getElementById("dialog-close");
 const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 const toastEl = document.getElementById("toast");
+
+// PDF layout picker dialog elements
+const pdfDialog = document.getElementById("pdf-layout-dialog");
+const pdfForm = document.getElementById("pdf-layout-form");
+const pdfAnimalEl = document.getElementById("pdf-dialog-animal");
+const pdfCloseBtn = document.getElementById("pdf-dialog-close");
+const pdfCancelBtn = document.getElementById("pdf-cancel-btn");
+const pdfConfirmBtn = document.getElementById("pdf-confirm-download");
+const pdfRadios = Array.from(document.querySelectorAll('input[name="pdf-per-page"]'));
+
+let pendingPdfTarget = null;
+
+function getSavedPdfLayout() {
+  try {
+    const val = localStorage.getItem(PDF_PREF_KEY);
+    if (val === "1" || val === "2" || val === "3") return val;
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+  return "1";
+}
+
+function savePdfLayout(val) {
+  try {
+    localStorage.setItem(PDF_PREF_KEY, String(val));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function syncLayoutSelectionUI() {
+  pdfRadios.forEach((radio) => {
+    radio.closest(".layout-option")?.classList.toggle("is-selected", radio.checked);
+  });
+}
+
+function openPdfLayoutDialog(target) {
+  pendingPdfTarget = target;
+  pdfAnimalEl.textContent = target.enName ? `${target.nameZh}（${target.enName}）` : target.nameZh;
+  const saved = getSavedPdfLayout();
+  pdfRadios.forEach((radio) => {
+    radio.checked = radio.value === saved;
+  });
+  syncLayoutSelectionUI();
+  pdfConfirmBtn.disabled = false;
+  pdfConfirmBtn.textContent = "立即下載 PDF";
+  pdfDialog.showModal();
+}
+
+// Allow customizer.js to open the exact same layout dialog
+window.openPdfLayoutDialog = openPdfLayoutDialog;
+
+pdfRadios.forEach((radio) => radio.addEventListener("change", syncLayoutSelectionUI));
+pdfCloseBtn.addEventListener("click", () => pdfDialog.close());
+pdfCancelBtn.addEventListener("click", () => pdfDialog.close());
+
+pdfForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!pendingPdfTarget) return;
+  const selected = pdfRadios.find((r) => r.checked)?.value || "1";
+  const perPage = Number(selected);
+  savePdfLayout(perPage);
+
+  pdfConfirmBtn.disabled = true;
+  pdfConfirmBtn.textContent = "產生 PDF 中…";
+  try {
+    await downloadMultiUpPdf({ ...pendingPdfTarget, perPage });
+    pdfDialog.close();
+    showToast(`已下載「${pendingPdfTarget.nameZh}」一頁 ${perPage} 張 A4 PDF`);
+  } catch (err) {
+    console.error("PDF export failed:", err);
+    showToast("產生 PDF 時發生錯誤，請再試一次");
+    pdfConfirmBtn.disabled = false;
+    pdfConfirmBtn.textContent = "立即下載 PDF";
+  }
+});
 
 function showToast(msg) {
   toastEl.textContent = msg;
@@ -163,11 +243,19 @@ function renderGallery() {
     previewBtn.textContent = "預覽與教師謎底";
     previewBtn.addEventListener("click", () => openDialog(p));
 
-    const pdfLink = document.createElement("a");
-    pdfLink.className = "btn btn-primary btn-sm";
-    pdfLink.href = p.assets.a4Pdf;
-    pdfLink.download = `six-star-${p.id}.pdf`;
-    pdfLink.textContent = "下載 PDF";
+    const pdfBtn = document.createElement("button");
+    pdfBtn.type = "button";
+    pdfBtn.className = "btn btn-primary btn-sm";
+    pdfBtn.textContent = "下載 PDF";
+    pdfBtn.addEventListener("click", () => {
+      openPdfLayoutDialog({
+        id: p.id,
+        nameZh: p.name,
+        enName: p.enName || "",
+        starUrl: p.assets.star,
+        a4PdfUrl: p.assets.a4Pdf,
+      });
+    });
 
     const pngLink = document.createElement("a");
     pngLink.className = "btn btn-secondary btn-sm";
@@ -175,7 +263,7 @@ function renderGallery() {
     pngLink.download = `six-star-${p.id}.png`;
     pngLink.textContent = "下載六角星 PNG";
 
-    actions.append(previewBtn, pdfLink, pngLink);
+    actions.append(previewBtn, pdfBtn, pngLink);
     body.append(titleRow, desc, meta, actions);
     card.append(media, body);
     galleryEl.appendChild(card);
@@ -186,13 +274,22 @@ function openDialog(puzzle) {
   currentPuzzle = puzzle;
   currentTab = "star";
   dialogTitle.textContent = `${puzzle.name}（${puzzle.enName || puzzle.id}）`;
-  dialogPdf.href = puzzle.assets.a4Pdf;
-  dialogPdf.download = `six-star-${puzzle.id}.pdf`;
   dialogPng.href = puzzle.assets.star;
   dialogPng.download = `six-star-${puzzle.id}.png`;
   updateDialogTab();
   dialog.showModal();
 }
+
+dialogPdf.addEventListener("click", () => {
+  if (!currentPuzzle) return;
+  openPdfLayoutDialog({
+    id: currentPuzzle.id,
+    nameZh: currentPuzzle.name,
+    enName: currentPuzzle.enName || "",
+    starUrl: currentPuzzle.assets.star,
+    a4PdfUrl: currentPuzzle.assets.a4Pdf,
+  });
+});
 
 function updateDialogTab() {
   if (!currentPuzzle) return;
@@ -245,16 +342,18 @@ dialogPrint.addEventListener("click", () => {
 
 // Fallback for browsers without <dialog closedby="any"> support (e.g. Safari)
 if (!("closedBy" in HTMLDialogElement.prototype)) {
-  dialog.addEventListener("click", (event) => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    const isDialogContent =
-      rect.top <= event.clientY &&
-      event.clientY <= rect.top + rect.height &&
-      rect.left <= event.clientX &&
-      event.clientX <= rect.left + rect.width;
-    if (isDialogContent) return;
-    dialog.close();
+  [dialog, pdfDialog].forEach((dlg) => {
+    dlg.addEventListener("click", (event) => {
+      if (event.target !== dlg) return;
+      const rect = dlg.getBoundingClientRect();
+      const isDialogContent =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (isDialogContent) return;
+      dlg.close();
+    });
   });
 }
 
