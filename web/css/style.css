@@ -616,34 +616,6 @@ code, pre {
   background: #fbf9f5;
 }
 
-.tutorial-video-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.9rem 1.25rem;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--ink-muted);
-  font-size: 0.9rem;
-}
-
-.tutorial-video-caption strong {
-  color: var(--ink);
-}
-
-.tutorial-video-download {
-  color: var(--accent);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.tutorial-video-download:hover {
-  text-decoration: underline;
-}
-
 .math-callout {
   background: var(--forest-soft);
   border: 1px solid rgba(45, 106, 79, 0.25);
