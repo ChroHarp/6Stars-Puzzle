@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>六角星立體動物拼圖｜數學摺紙教材分享站</title>
+  <meta name="description" content="以第 65 屆全國科展國小組第一名《尋找迷失的立體羊》為基礎，提供原始經典六角羊與多種可愛動物 A4 學習單下載、教師謎底提示、線上套版工具與 AI 生圖規範。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <polygon points="20,2 25.5,11.5 36.5,11.5 31,20 36.5,28.5 25.5,28.5 20,38 14.5,28.5 3.5,28.5 9,20 3.5,11.5 14.5,11.5" fill="#f9ebe3" stroke="#c25c36" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="20" y1="11.5" x2="20" y2="20" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="3 2"/>
+        </svg>
+        <span>六角星立體動物拼圖</span>
+      </a>
+      <nav class="site-nav" aria-label="主導覽">
+        <ul>
+          <li><a href="#gallery">下載模板</a></li>
+          <li><a href="#folding-guide">摺法教學</a></li>
+          <li><a href="#customizer">線上套版</a></li>
+          <li><a href="#ai-spec">AI 生圖規範</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <aside class="credits-banner" aria-label="作品出處與致謝">
+          <span class="credits-tag">作品出處</span>
+          <div class="credits-content">
+            <p>
+              本教材改編自中華民國第 65 屆中小學科學展覽會國小組數學科第一名作品
+              <strong><a href="https://www.ntsec.edu.tw/science/detail.aspx?a=21&amp;cat=53&amp;sid=22384" target="_blank" rel="noopener noreferrer">《尋找迷失的立體羊－解構六角星拼圖之研究》</a></strong>（作品編號 080405，高雄市左營區勝利國民小學）
+              ｜作者同學：<strong>蔡侑倫、顏嘉萱、黃詠諒、鍾明其</strong>
+              ｜指導老師：<strong>侯淑芬、謝蕙春</strong>
+              <span class="credits-sub">（原始謎題取材自秋山仁《IQ 遊戲大百科第 1 冊》，天下雜誌）</span>
+            </p>
+            <div class="credits-links">
+              <a class="credits-link" href="https://www.ntsec.edu.tw/science/detail.aspx?a=21&amp;cat=53&amp;sid=22384" target="_blank" rel="noopener noreferrer">原始科展說明書下載（臺灣網路科教館）↗</a>
+            </div>
+          </div>
+        </aside>
+        <div class="hero-grid">
+          <div>
+            <p class="hero-eyebrow">第 65 屆全國科展國小數學組第一名理論延伸</p>
+            <h1>一張平面的六角星，<br>摺出<span>立體可愛動物</span>！</h1>
+            <p class="hero-lead">
+              改編自經典作品《尋找迷失的立體羊》之 <code>C1(1)</code> 唯一解結構。
+              老師可直接下載原始經典羊、完整十二生肖與多款動物的 A4 學習單（PDF）或純六角星圖（PNG），也能套用 AI 生成的圖片製作專屬班級教材！
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#gallery">挑選動物下載</a>
+              <a class="btn btn-secondary" href="#customizer">線上自己套版</a>
+              <a class="btn btn-secondary" href="#ai-spec">看 AI 生圖規範</a>
+            </div>
+          </div>
+          <figure class="hero-visual">
+            <img
+              src="assets/puzzles/shiba-inu/puzzle_star.png"
+              alt="柴犬六角星立體拼圖範例"
+              width="800"
+              height="725"
+              fetchpriority="high"
+            >
+            <figcaption class="hero-caption">範例：柴犬六角星拼圖（3 頭、5 身體、3 尾巴、1 空白格）</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section section-alt" id="gallery">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>動物模板下載區</h2>
+            <p>所有模板皆已對齊正四面體展開圖摺線，直接列印 A4 即可給學生剪摺操作。點選卡片可切換「教師用謎底提示」。</p>
+          </div>
+        </div>
+
+        <div id="file-notice" class="notice-banner" hidden>
+          偵測到您正以 <code>file://</code> 方式直接開啟網頁，瀏覽器會限制讀取 <code>data/puzzles.json</code>。
+          請在專案資料夾執行 <code>python -m http.server 8080 -d web</code>，再前往 <code>http://localhost:8080</code> 瀏覽完整動物清單。
+        </div>
+
+        <search class="toolbar" aria-label="篩選與搜尋動物拼圖">
+          <div class="filter-pills" id="category-filters" role="group" aria-label="動物分類"></div>
+          <div class="search-box">
+            <label for="search-input" class="visually-hidden" hidden>搜尋動物名稱</label>
+            <input type="search" id="search-input" placeholder="搜尋動物（如：羊、柴犬、恐龍）…" aria-label="搜尋動物名稱">
+          </div>
+        </search>
+
+        <div class="puzzle-grid" id="puzzle-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Folding Guide -->
+    <section class="section" id="folding-guide">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>4 步驟摺紙與解題教學</h2>
+            <p>不用死背摺法！掌握科展研究整理出的「先摺展開圖，再合攏立體」密技，學生自己也能推導出來。</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">1</div>
+            <h3>剪下外框與紅色缺口</h3>
+            <p>沿著黑色實線剪下整個六角星，並且記得剪開上方標示紅虛線的「缺口」，這是讓圖格能翻轉重組的關鍵。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">2</div>
+            <h3>正反壓出摺痕</h3>
+            <p>沿著內部所有灰色虛線，先來回正折、反折壓出清楚摺痕，後續操作展開圖時會順手很多。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">3</div>
+            <h3>找出正確頭、身、尾</h3>
+            <p>12 格裡有 3 頭、5 身、3 尾與 1 空白。先避開缺口旁的視覺陷阱，找出 <code>內①（身）</code>、<code>外5（頭）</code>、<code>外4（尾）</code>。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">4</div>
+            <h3>摺成 P1 展開圖再合攏</h3>
+            <p>將 <code>外4</code> 摺進 <code>內③</code>、<code>外5</code> 摺進 <code>內②</code>，排成平行四邊形展開圖（P1）後，三片合攏就能看見完整立體動物！</p>
+          </article>
+        </div>
+
+        <aside class="math-callout">
+          <strong>數學小知識：為什麼只有這一組解？</strong><br>
+          根據第 65 屆全國科展<a href="https://www.ntsec.edu.tw/science/detail.aspx?a=21&amp;cat=53&amp;sid=22384" target="_blank" rel="noopener noreferrer">《尋找迷失的立體羊－解構六角星拼圖之研究》</a>，六角星可摺成正四面體的 3 格組合共有 23 種模組。
+          本網站所有模板皆採用原經典羊的 <code>C1(1)</code> 模組（難度指數 DIF = 1.5 分），透過 <code>P1</code> 與 <code>P2</code> 兩種展開圖會得到不同的頭身尾連接方向，因此<strong>謎底圖格唯一、摺法也唯一</strong>，非常適合當作國小高年級空間推理挑戰！
+        </aside>
+      </div>
+    </section>
+
+    <!-- In-browser Live Customizer -->
+    <section class="section section-alt" id="customizer">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>免安裝・線上自己套版</h2>
+            <p>已經用 Gemini 或 ChatGPT 生好符合規範的動物圖？直接拖進下方，瀏覽器立即幫你合成六角星拼圖並匯出 A4 PNG！</p>
+          </div>
+        </div>
+
+        <div class="customizer-grid">
+          <div class="customizer-controls">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="點擊或拖曳上傳動物圖片">
+              <p><strong>拖曳圖片到這裡</strong> 或點擊選擇檔案</p>
+              <p>建議純白底、完整側面朝右的 PNG / JPG</p>
+              <input type="file" id="custom-file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+
+            <div class="field">
+              <label for="custom-name">學習單動物名稱</label>
+              <input type="text" id="custom-name" placeholder="例如：小熊貓">
+            </div>
+
+            <div class="field">
+              <label for="custom-mode">圖片模式</label>
+              <select id="custom-mode">
+                <option value="sideview">側面圖 (sideview) — 最推薦，一般 AI 生圖皆可用</option>
+                <option value="fan">扇形展開圖 (fan) — 連續三格精準對位</option>
+                <option value="parts">三格分片圖 (parts) — 尾｜身｜頭 3:1 橫排</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="custom-scale">動物大小微調：<span id="scale-value">100%</span></label>
+              <input type="range" id="custom-scale" min="0.75" max="1.25" step="0.02" value="1.0">
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="custom-show-answer">
+              在預覽圖顯示教師用謎底框（內① / 外5 / 外4）
+            </label>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="custom-download-star" disabled>下載六角星 PNG</button>
+              <button type="button" class="btn btn-secondary" id="custom-download-a4" disabled>下載 A4 學習單 PNG</button>
+            </div>
+          </div>
+
+          <div class="customizer-preview">
+            <div class="preview-canvas-wrap">
+              <canvas id="custom-canvas" width="900" height="820"></canvas>
+            </div>
+            <p class="preview-status" id="custom-status">所有運算皆在您的瀏覽器本地完成，圖片不會上傳到任何伺服器。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Spec & Local Agent Guide -->
+    <section class="section" id="ai-spec">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>AI 生圖規範與本地 Agent 工作流</h2>
+            <p>只要符合三個核心條件——<strong>純白背景 #FFFFFF</strong>、<strong>完整側面朝右（尾左→身中→頭右）</strong>、<strong>粗黑描邊清晰</strong>——任何生圖工具都能做出漂亮又好影印的教材！</p>
+          </div>
+        </div>
+
+        <div class="guides-grid">
+          <article class="guide-card">
+            <img src="assets/guides/guide_sideview.png" alt="側面圖規範參考底圖" width="800" height="450" loading="lazy">
+            <h3>側面圖模式 (sideview)</h3>
+            <p>最簡單通用！16:9 橫圖，動物完整側面朝右站立，適合直接用 Gemini / ChatGPT / API 生成。</p>
+            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_sideview.png" download>下載參考底圖</a>
+          </article>
+          <article class="guide-card">
+            <img src="assets/guides/guide_fan.png" alt="扇形展開圖規範參考底圖" width="800" height="400" loading="lazy">
+            <h3>扇形展開模式 (fan)</h3>
+            <p>2400×1200 連續三格正四面體展開圖，可精準控制動物尾巴、身體與頭跨過摺痕的位置。</p>
+            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_fan.png" download>下載參考底圖</a>
+          </article>
+          <article class="guide-card">
+            <img src="assets/guides/guide_parts.png" alt="分片圖規範參考底圖" width="900" height="300" loading="lazy">
+            <h3>三格分片模式 (parts)</h3>
+            <p>3000×1000 三格並排（尾巴｜身體｜頭部），綠色區段為摺痕接縫，適合繪圖軟體手動精修。</p>
+            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_parts.png" download>下載參考底圖</a>
+          </article>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>通用英文 Prompt（推薦 Gemini / ChatGPT / Midjourney）</span>
+            <button type="button" class="btn-copy" data-copy-target="prompt-en">複製提示詞</button>
+          </div>
+          <pre id="prompt-en"><code>A charming storybook children's illustration of a single [ANIMAL DESCRIPTION], full body side profile strictly facing RIGHT, standing naturally on all feet on a horizontal invisible baseline. Pure solid white background (#FFFFFF) with generous blank margin around the animal. Distinct clearly separated tail on the LEFT third, torso and legs in the CENTER third, cute expressive head and ears/features on the RIGHT third. Clean bold dark brown/charcoal ink outlines with soft flat pastel colors so it looks crisp in both color printing and black-and-white school photocopiers. No ground, no grass, no floor shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 composition.</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>中文 Prompt（適合直接貼給 AI 對話視窗）</span>
+            <button type="button" class="btn-copy" data-copy-target="prompt-zh">複製提示詞</button>
+          </div>
+          <pre id="prompt-zh"><code>請幫我畫一張適合國小教室教材的可愛繪本風插圖：一隻【動物名稱，例如：台灣石虎】，完整全身側面像、嚴格面向「右邊」站立。背景必須是完全純白 (#FFFFFF)，四周保留寬鬆白邊。構圖上請讓尾巴在畫面左側三分之一、身體與四肢在中間三分之一、可愛的頭與耳朵在右側三分之一。使用清楚粗黑的深色描邊搭配柔和扁平粉彩配色，讓彩色列印和黑白影印都很清楚。不要畫地板、草地、陰影、道具、文字、浮水印或邊框。橫向 16:9 比例。</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <span>Python 本地套版 / Gemini API 一條龍指令</span>
+            <button type="button" class="btn-copy" data-copy-target="cli-snippet">複製指令</button>
+          </div>
+          <pre id="cli-snippet"><code># 方法 A：驗證並套用自備圖片
+python tools/validate_input.py inputs/animals/my-animal.png --mode sideview
+python tools/generate_template.py --input inputs/animals/my-animal.png --mode sideview --id my-animal --name "我的動物" --en-name "My Animal" --category "萌寵" --register
+
+# 方法 B：使用 Gemini API 一鍵生圖＋驗證＋產出 A4 PDF
+python tools/generate_with_api.py --id penguin --name "企鵝" --en-name "Penguin" --animal-desc "cute fluffy emperor penguin" --category "野生動物" --register</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Preview Dialog (with light-dismiss) -->
+  <dialog id="puzzle-dialog" class="puzzle-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="dialog-title">拼圖預覽</h2>
+        <button type="button" class="dialog-close" id="dialog-close" aria-label="關閉預覽視窗">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="dialog-tabs" role="tablist" aria-label="切換檢視模式">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="star">拼圖正面（學生用）</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="answer">謎底提示（教師用）</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="source">原始動物圖</button>
+        </div>
+        <div class="dialog-stage">
+          <img id="dialog-img" src="" alt="">
+        </div>
+        <p class="dialog-note" id="dialog-note"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="dialog-print">直接列印 A4</button>
+        <a class="btn btn-secondary btn-sm" id="dialog-png" href="#" download>下載六角星 PNG</a>
+        <a class="btn btn-primary btn-sm" id="dialog-pdf" href="#" download>下載 A4 PDF</a>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>六角星立體動物拼圖｜數學摺紙教材分享站</strong></p>
+      <p>數學結構與摺法分析改編自中華民國第 65 屆全國中小學科學展覽會國小組數學科第一名作品<a href="https://www.ntsec.edu.tw/science/detail.aspx?a=21&amp;cat=53&amp;sid=22384" target="_blank" rel="noopener noreferrer">《尋找迷失的立體羊－解構六角星拼圖之研究》</a>（作品編號 080405，高雄市左營區勝利國民小學）</p>
+      <p>研究作者同學：<strong>蔡侑倫、顏嘉萱、黃詠諒、鍾明其</strong>｜指導老師：<strong>侯淑芬、謝蕙春</strong></p>
+      <p>原始六角羊謎題取材自秋山仁（2013）《IQ 遊戲大百科第 1 冊》（天下雜誌）。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/customizer.js"></script>
+</body>
+</html>

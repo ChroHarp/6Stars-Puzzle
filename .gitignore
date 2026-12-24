@@ -1,0 +1,14 @@
+# Original science fair source documents (excluded per user request)
+DATA/
+
+# Python caches & env
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
