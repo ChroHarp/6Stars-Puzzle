@@ -167,7 +167,7 @@
         <div class="section-head">
           <div>
             <h2>免安裝・線上自己套版</h2>
-            <p>已經用 Gemini 或 ChatGPT 生好符合規範的動物圖？直接拖進下方，瀏覽器立即幫你合成六角星拼圖並匯出 A4 PNG！</p>
+            <p>已經用 Gemini 或 ChatGPT 生好符合規範的動物圖？直接拖進下方，瀏覽器立即幫你合成六角星拼圖並匯出 PDF 或 PNG！</p>
           </div>
         </div>
 
@@ -175,7 +175,7 @@
           <div class="customizer-controls">
             <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="點擊或拖曳上傳動物圖片">
               <p><strong>拖曳圖片到這裡</strong> 或點擊選擇檔案</p>
-              <p>建議純白底、完整側面朝右的 PNG / JPG</p>
+              <p>建議純白底、單一完整側面像的 PNG / JPG</p>
               <input type="file" id="custom-file" accept="image/png,image/jpeg,image/webp" hidden>
             </div>
 
@@ -197,7 +197,6 @@
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" id="custom-download-pdf" disabled>下載 A4 PDF</button>
               <button type="button" class="btn btn-secondary" id="custom-download-star" disabled>下載六角星 PNG</button>
-              <button type="button" class="btn btn-secondary" id="custom-download-a4" disabled>下載 A4 學習單 PNG</button>
             </div>
           </div>
 
@@ -217,22 +216,21 @@
         <div class="section-head">
           <div>
             <h2>生成器輸入規範與 AI 套版指南</h2>
-            <p><strong>畫風完全不限！</strong>水彩、像素、3D、動漫、線稿或寫實都可以——只要符合讓生成器能正確切割與對齊接縫的三個技術條件：<strong>純白／透明背景（#FFFFFF）</strong>、<strong>單一主體純側面朝右（左尾→中身→右頭）</strong>、<strong>橫向舒展（主體寬高比建議 1.4–2.2:1）</strong>，且無地板、陰影、文字與邊框。</p>
+            <p><strong>畫風完全不限！</strong>水彩、像素、3D、動漫、線稿或寫實都可以——只要符合讓生成器能正確切割與對齊接縫的三個技術條件：<strong>純白／透明背景（#FFFFFF）</strong>、<strong>單一主體純側面像（朝左或朝右皆可）</strong>、<strong>橫向舒展（主體寬高比建議 1.4–2.2:1）</strong>，且無地板、陰影、文字與邊框。</p>
           </div>
         </div>
 
         <div class="spec-overview">
           <article class="guide-card">
-            <img src="assets/guides/guide_sideview.png" alt="側面圖規範參考底圖" width="800" height="450" loading="lazy">
-            <h3>側面圖構圖參考底圖</h3>
-            <p>把動物放在這三個分區（左尾 → 中身 → 右頭），一般 AI 生圖或去背側面照片都能直接套版。</p>
-            <a class="btn btn-secondary btn-sm" href="assets/guides/guide_sideview.png" download>下載側面圖參考底圖</a>
+            <img src="assets/guides/guide_sideview.png?v=20261224-1" alt="側面圖比例參考（柴犬範例）" width="800" height="450" loading="lazy">
+            <h3>側面圖比例參考（柴犬範例）</h3>
+            <p>動物橫跨這三個三角形區域（尾／身／頭清晰分離、身體置中），一般 AI 生圖或去背側面照片都能直接套版。</p>
           </article>
           <article class="guide-card">
             <h3>套版成功 4 項檢查清單</h3>
             <ul class="spec-checklist">
               <li><strong>純白或透明背景</strong>：<code>#FFFFFF</code> 純白底（或去背透明 PNG），無地板、草地、陰影、文字與邊框。</li>
-              <li><strong>單一主體純側面朝右</strong>：尾巴在左側、身體在中間、頭部朝右邊，避免正面、斜視或第二個物件。</li>
+              <li><strong>單一主體純側面像</strong>：完整全身側面（朝左或朝右皆可），尾巴與頭部清楚延伸到身體兩側，避免正面、斜視或第二個物件。</li>
               <li><strong>橫向舒展比例</strong>：主體外框寬高比建議 <strong>1.4–2.2 : 1</strong>，避免蹲坐或縮成圓球導致頭尾偏小。</li>
               <li><strong>解析度與留白</strong>：橫向 16:9 畫布，寬度建議 <strong>≥ 1344px</strong>（最低 900px），耳／尾／腳四周留白不裁切。</li>
             </ul>
@@ -246,9 +244,9 @@
           </div>
           <pre id="prompt-zh"><code>請生成一張單一【動物名稱】的圖片，畫風使用【你想要的畫風，例如：水彩／像素風／3D 公仔／日系動漫／黑白線稿／寫實攝影】。
 必須符合以下套版技術條件：
-1. 完整全身純側面像、嚴格面向「右邊」。
+1. 完整全身純側面像（朝左或朝右皆可）。
 2. 姿勢橫向舒展、身體略長（主體寬高比約 1.5:1～2:1），避免蹲坐或縮成圓球狀。
-3. 尾巴延伸至左側三分之一、身體在中間三分之一、頭部延伸至右側三分之一，耳／尾／腳皆不裁切。
+3. 尾巴、身體、頭部依序清楚延伸在三等分區域內，耳／尾／腳皆不裁切。
 4. 完全純白背景（#FFFFFF）或透明背景，四周保留寬鬆白邊。
 5. 禁止出現地面、草地、地板陰影、道具、文字、浮水印、邊框或其他動物。
 橫向 16:9 畫布。</code></pre>
@@ -259,7 +257,7 @@
             <span>風格自由・英文 Prompt 骨架（只鎖定生成器必備條件）</span>
             <button type="button" class="btn-copy" data-copy-target="prompt-en">複製提示詞</button>
           </div>
-          <pre id="prompt-en"><code>A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile facing RIGHT, standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into the LEFT third, torso in the CENTER third, head extending clearly into the RIGHT third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.</code></pre>
+          <pre id="prompt-en"><code>A single [ANIMAL] rendered in [YOUR STYLE, e.g. watercolor / pixel art / 3D clay / anime / ink line art / realistic photo], strict full-body side profile (facing either left or right), standing horizontally with an elongated stance (subject width clearly greater than height, roughly 1.5:1 to 2:1 aspect ratio). Distinct tail extending clearly into one outer third, torso in the CENTER third, head extending clearly into the opposite outer third. Avoid compact sitting or curled-up poses. Entire subject fully inside the frame with generous blank margin on all sides. Isolated on a completely pure solid white background (#FFFFFF) or transparent background. No ground, no floor, no cast shadows, no props, no text, no watermark, no frame, no borders. Landscape 16:9 canvas.</code></pre>
         </div>
       </div>
     </section>
@@ -374,6 +372,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js?v=20261224-2"></script>
-  <script type="module" src="js/customizer.js?v=20261224-2"></script>
+  <script type="module" src="js/customizer.js?v=20261224-3"></script>
 </body>
 </html>

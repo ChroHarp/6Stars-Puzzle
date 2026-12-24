@@ -2,7 +2,7 @@
  * In-browser live Six-Star customizer wired to hexagram-engine.js.
  */
 
-import { buildPartSources, renderA4Canvas, renderStarToContext } from "./hexagram-engine.js";
+import { buildPartSources, renderStarToContext } from "./hexagram-engine.js";
 
 const dropzone = document.getElementById("dropzone");
 const fileInput = document.getElementById("custom-file");
@@ -12,7 +12,6 @@ const scaleValue = document.getElementById("scale-value");
 const ansToggle = document.getElementById("custom-show-answer");
 const previewCanvas = document.getElementById("custom-canvas");
 const statusEl = document.getElementById("custom-status");
-const downloadBtn = document.getElementById("custom-download-a4");
 const downloadStarBtn = document.getElementById("custom-download-star");
 const downloadPdfBtn = document.getElementById("custom-download-pdf");
 
@@ -31,10 +30,9 @@ function redraw() {
     ctx.font = '600 22px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("拖曳圖片至此，或點擊左側上傳動物插圖", W / 2, H / 2 - 14);
+    ctx.fillText("即時預覽區", W / 2, H / 2 - 14);
     ctx.font = '400 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-    ctx.fillText("（純白／透明底・單一主體側面朝右）", W / 2, H / 2 + 20);
-    downloadBtn.disabled = true;
+    ctx.fillText("於左側上傳圖片後，將在此產生六角星拼圖", W / 2, H / 2 + 20);
     downloadStarBtn.disabled = true;
     downloadPdfBtn.disabled = true;
     return;
@@ -49,10 +47,9 @@ function redraw() {
     showAnswerKey: ansToggle.checked,
   });
 
-  downloadBtn.disabled = false;
   downloadStarBtn.disabled = false;
   downloadPdfBtn.disabled = false;
-  statusEl.textContent = `已即時套用（縮放 ${Math.round(scale * 100)}%）— 可直接下載 A4 PDF、六角星 PNG 或 A4 學習單`;
+  statusEl.textContent = `已即時套用（縮放 ${Math.round(scale * 100)}%）— 可直接下載 A4 PDF 或六角星 PNG`;
 }
 
 function handleFile(file) {
@@ -108,16 +105,6 @@ scaleInput.addEventListener("input", () => {
   redraw();
 });
 ansToggle.addEventListener("change", redraw);
-
-downloadBtn.addEventListener("click", () => {
-  if (!lastParts) return;
-  const titleZh = nameInput.value.trim() || "自訂動物";
-  const a4 = renderA4Canvas(lastParts, { titleZh, subtitle: "線上自訂模板（由瀏覽器即時產生）" });
-  const a = document.createElement("a");
-  a.href = a4.toDataURL("image/png");
-  a.download = `six-star-${titleZh}-a4.png`;
-  a.click();
-});
 
 downloadPdfBtn.addEventListener("click", () => {
   if (!lastParts || typeof window.openPdfLayoutDialog !== "function") return;
