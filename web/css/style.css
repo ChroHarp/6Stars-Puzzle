@@ -591,6 +591,59 @@ code, pre {
   font-size: 0.92rem;
 }
 
+.tutorial-video-card {
+  margin: 0 0 1.6rem;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(36, 36, 40, 0.05);
+}
+
+.tutorial-video-frame {
+  background: #fbf9f5;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.tutorial-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fbf9f5;
+}
+
+.tutorial-video-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.tutorial-video-caption strong {
+  color: var(--ink);
+}
+
+.tutorial-video-download {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tutorial-video-download:hover {
+  text-decoration: underline;
+}
+
 .math-callout {
   background: var(--forest-soft);
   border: 1px solid rgba(45, 106, 79, 0.25);
